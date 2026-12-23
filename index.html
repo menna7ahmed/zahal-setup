@@ -170,6 +170,7 @@
   .row .k{color:var(--mut);font-weight:300}
   .row .v{font-weight:500;color:var(--ink);display:flex;align-items:center;gap:6px}
   .dot{width:7px;height:7px;border-radius:50%;background:#28c07a;display:inline-block;box-shadow:0 0 0 3px rgba(40,192,122,.15)}
+  .dot.off{background:#c2554a;box-shadow:0 0 0 3px rgba(194,85,74,.15)}
   .chip{
     display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;
     background:var(--soft);color:var(--p);border:1px solid var(--ln);
@@ -255,7 +256,7 @@
   .chat-input .send svg{width:13px;height:13px;color:#fff;transform:scaleX(-1)}
 
   .overlay{
-    position:absolute;inset:0;background:rgba(246,240,248,.72);backdrop-filter:blur(1.5px);
+    position:absolute;inset:0;background:rgba(246,240,248,.6);backdrop-filter:blur(1px);
     display:none;align-items:center;justify-content:center;z-index:5;padding:24px;text-align:center;
   }
   .overlay.on{display:flex}
@@ -471,10 +472,7 @@
       tab:'كبسة وحدة ويبدأ يرد',
       desc:'كبسة وحدة ويبدأ يرد على زبائنك، وأنت تقدر توقفه بأي وقت.',
       icon:'power',
-      mini:'<div class="mh">حالة الوكيل</div>'+
-           '<div class="row"><span class="k">الحالة</span><span class="v"><i class="dot"></i>يعمل الآن</span></div>'+
-           '<div class="row"><span class="k">التوقيت</span><span class="v">٢٤/٧</span></div>'+
-           '<div class="row"><span class="k">الإيقاف</span><span class="v">بكبسة وحدة</span></div>',
+      mini:null,
       chat:[
         {r:'out', t:'السلام عليكم، عندكم فرع شمال الرياض؟'},
         {r:'in',  t:'وعليكم السلام، إي عندنا فرع في حطين، يفتح من ٩ الصبح لين ١١ بالليل.'},
@@ -485,6 +483,17 @@
       ]
     }
   ];
+
+  function miniFor(i){
+    if(i===3){
+      var on=state.agentOn;
+      return '<div class="mh">حالة الوكيل</div>'+
+        '<div class="row"><span class="k">الحالة</span><span class="v"><i class="dot'+(on?'':' off')+'"></i>'+(on?'يعمل الآن':'متوقف')+'</span></div>'+
+        '<div class="row"><span class="k">التوقيت</span><span class="v">٢٤/٧</span></div>'+
+        '<div class="row"><span class="k">الإيقاف</span><span class="v">بكبسة وحدة</span></div>';
+    }
+    return STEPS[i].mini;
+  }
 
   function qrSvg(){
     // decorative faux QR (not scannable)
@@ -586,7 +595,7 @@
     var st=STEPS[i];
     titleEl.textContent=st.title;
     descEl.textContent=st.desc;
-    miniEl.innerHTML=st.mini;
+    miniEl.innerHTML=miniFor(i);
     numEl.textContent=st.num;
     document.title='كيف يشتغل زاهل — '+st.title;
     if(!reduce){
@@ -614,6 +623,7 @@
     statusEl.textContent=on?'واتساب · متصل الآن':'واتساب · متوقف';
     statusEl.classList.toggle('off',!on);
     overlayEl.classList.toggle('on',!on);
+    if(state.step===3){ miniEl.innerHTML=miniFor(3); }
     if(!on){ stopTimer();hideTyping(); }
     else if(state.playing){ run(); }
   }
