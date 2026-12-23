@@ -511,6 +511,7 @@
 
   var state={step:0,playing:true,agentOn:true,idx:0,timer:null,typing:null,gen:0};
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var staticMode = /[?&]static=1/.test(location.search);
 
   STEPS.forEach(function(st,i){
     var b=document.createElement('button');
@@ -593,7 +594,7 @@
         el.classList.remove('fade-in');void el.offsetWidth;el.classList.add('fade-in');
       });
     }
-    if(reduce){ renderStatic(); return; }
+    if(reduce||staticMode){ renderStatic(); return; }
     if(state.playing&&state.agentOn){ clearChat(); run(); } else { clearChat(); }
   }
 
@@ -634,6 +635,7 @@
   var qp=parseInt((location.search.match(/[?&]step=(\d)/)||[])[1],10);
   select(qp&&qp>=1&&qp<=4?qp-1:0);
   if(reduce){ setPlaying(false); playBtn.disabled=true; playBtn.style.opacity=.45; }
+  else if(staticMode){ setPlaying(false); }
 })();
 </script>
 </body>
